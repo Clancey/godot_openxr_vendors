@@ -39,6 +39,17 @@
 
 using namespace godot;
 
+// XR_BD_spatial_anchor spec version 2 swapped the uuid and anchor members of
+// XrSpatialAnchorCreateCompletionBD. The bundled OpenXR headers (1.1.49) still have
+// the version 1 order, but PICO OS 6 runtimes write the version 2 layout.
+struct XrSpatialAnchorCreateCompletionBDv2 {
+	XrStructureType type;
+	void *next;
+	XrResult futureResult;
+	XrUuidEXT uuid;
+	XrAnchorBD anchor;
+};
+
 // Wraps XR_BD_spatial_sensing, XR_BD_spatial_anchor and XR_BD_spatial_anchor_sharing
 // (PICO OS 6). The asynchronous calls use XR_EXT_future, which Godot core requests,
 // so this extension only loads its functions.
@@ -146,7 +157,7 @@ private:
 	EXT_PROTO_XRRESULT_FUNC3(xrCreateAnchorSpaceBD, (XrSession), session, (const XrAnchorSpaceCreateInfoBD *), createInfo, (XrSpace *), space);
 
 	EXT_PROTO_XRRESULT_FUNC3(xrCreateSpatialAnchorAsyncBD, (XrSenseDataProviderBD), provider, (const XrSpatialAnchorCreateInfoBD *), info, (XrFutureEXT *), future);
-	EXT_PROTO_XRRESULT_FUNC3(xrCreateSpatialAnchorCompleteBD, (XrSenseDataProviderBD), provider, (XrFutureEXT), future, (XrSpatialAnchorCreateCompletionBD *), completion);
+	EXT_PROTO_XRRESULT_FUNC3(xrCreateSpatialAnchorCompleteBD, (XrSenseDataProviderBD), provider, (XrFutureEXT), future, (XrSpatialAnchorCreateCompletionBDv2 *), completion);
 	EXT_PROTO_XRRESULT_FUNC3(xrPersistSpatialAnchorAsyncBD, (XrSenseDataProviderBD), provider, (const XrSpatialAnchorPersistInfoBD *), info, (XrFutureEXT *), future);
 	EXT_PROTO_XRRESULT_FUNC3(xrPersistSpatialAnchorCompleteBD, (XrSenseDataProviderBD), provider, (XrFutureEXT), future, (XrFutureCompletionEXT *), completion);
 	EXT_PROTO_XRRESULT_FUNC3(xrUnpersistSpatialAnchorAsyncBD, (XrSenseDataProviderBD), provider, (const XrSpatialAnchorUnpersistInfoBD *), info, (XrFutureEXT *), future);

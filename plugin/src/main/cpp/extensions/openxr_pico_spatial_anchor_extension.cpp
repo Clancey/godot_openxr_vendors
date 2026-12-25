@@ -544,12 +544,12 @@ bool OpenXRPicoSpatialAnchorExtension::_finish_request(Request &p_request, Compl
 
 	switch (p_request.operation) {
 		case OPERATION_CREATE: {
-			XrSpatialAnchorCreateCompletionBD completion = {
+			XrSpatialAnchorCreateCompletionBDv2 completion = {
 				XR_TYPE_SPATIAL_ANCHOR_CREATE_COMPLETION_BD, // type
 				nullptr, // next
 				XR_SUCCESS, // futureResult
-				XR_NULL_HANDLE, // anchor
 				{}, // uuid
+				XR_NULL_HANDLE, // anchor
 			};
 			XrResult result = xrCreateSpatialAnchorCompleteBD(provider, p_request.future, &completion);
 			r_completion.result = XR_FAILED(result) ? result : completion.futureResult;
