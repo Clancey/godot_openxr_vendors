@@ -159,7 +159,8 @@ jobs:
       - name: Set up Python (for SCons)
         uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          # SCons 4.0.0 needs importlib's load_module, which recent Python 3 releases removed.
+          python-version: "3.12"
       - name: Android dependencies
         uses: nttld/setup-ndk@v1
         with:
