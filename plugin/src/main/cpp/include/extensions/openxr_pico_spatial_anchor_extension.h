@@ -49,6 +49,7 @@ struct XrSpatialAnchorCreateCompletionBDv2 {
 	XrUuidEXT uuid;
 	XrAnchorBD anchor;
 };
+static_assert(sizeof(XrSpatialAnchorCreateCompletionBDv2) == sizeof(XrSpatialAnchorCreateCompletionBD));
 
 // Wraps XR_BD_spatial_sensing, XR_BD_spatial_anchor and XR_BD_spatial_anchor_sharing
 // (PICO OS 6). The asynchronous calls use XR_EXT_future, which Godot core requests,
@@ -157,7 +158,7 @@ private:
 	EXT_PROTO_XRRESULT_FUNC3(xrCreateAnchorSpaceBD, (XrSession), session, (const XrAnchorSpaceCreateInfoBD *), createInfo, (XrSpace *), space);
 
 	EXT_PROTO_XRRESULT_FUNC3(xrCreateSpatialAnchorAsyncBD, (XrSenseDataProviderBD), provider, (const XrSpatialAnchorCreateInfoBD *), info, (XrFutureEXT *), future);
-	EXT_PROTO_XRRESULT_FUNC3(xrCreateSpatialAnchorCompleteBD, (XrSenseDataProviderBD), provider, (XrFutureEXT), future, (XrSpatialAnchorCreateCompletionBDv2 *), completion);
+	EXT_PROTO_XRRESULT_FUNC3(xrCreateSpatialAnchorCompleteBD, (XrSenseDataProviderBD), provider, (XrFutureEXT), future, (XrSpatialAnchorCreateCompletionBD *), completion);
 	EXT_PROTO_XRRESULT_FUNC3(xrPersistSpatialAnchorAsyncBD, (XrSenseDataProviderBD), provider, (const XrSpatialAnchorPersistInfoBD *), info, (XrFutureEXT *), future);
 	EXT_PROTO_XRRESULT_FUNC3(xrPersistSpatialAnchorCompleteBD, (XrSenseDataProviderBD), provider, (XrFutureEXT), future, (XrFutureCompletionEXT *), completion);
 	EXT_PROTO_XRRESULT_FUNC3(xrUnpersistSpatialAnchorAsyncBD, (XrSenseDataProviderBD), provider, (const XrSpatialAnchorUnpersistInfoBD *), info, (XrFutureEXT *), future);

@@ -551,7 +551,7 @@ bool OpenXRPicoSpatialAnchorExtension::_finish_request(Request &p_request, Compl
 				{}, // uuid
 				XR_NULL_HANDLE, // anchor
 			};
-			XrResult result = xrCreateSpatialAnchorCompleteBD(provider, p_request.future, &completion);
+			XrResult result = xrCreateSpatialAnchorCompleteBD(provider, p_request.future, reinterpret_cast<XrSpatialAnchorCreateCompletionBD *>(&completion));
 			r_completion.result = XR_FAILED(result) ? result : completion.futureResult;
 			r_completion.uuid = "";
 			if (XR_SUCCEEDED(r_completion.result)) {
