@@ -99,6 +99,7 @@
 #include "extensions/openxr_meta_spatial_entity_group_sharing_extension.h"
 #include "extensions/openxr_meta_spatial_entity_mesh_extension.h"
 #include "extensions/openxr_ml_marker_understanding_extension.h"
+#include "extensions/openxr_pico_spatial_anchor_extension.h"
 #include "extensions/openxr_session_helper_extension.h"
 #include "extensions/openxr_stationary_reference_space_extension.h"
 
@@ -219,6 +220,7 @@ void initialize_plugin_module(ModuleInitializationLevel p_level) {
 			GDREGISTER_CLASS(OpenXRMetaHeadsetIDExtension);
 			GDREGISTER_CLASS(OpenXRMetaColocationDiscoveryExtension);
 			GDREGISTER_CLASS(OpenXRMetaSpatialEntityGroupSharingExtension);
+			GDREGISTER_CLASS(OpenXRPicoSpatialAnchorExtension);
 			GDREGISTER_CLASS(OpenXRMetaSpatialEntityMeshExtension);
 			GDREGISTER_CLASS(OpenXRFbSceneExtension);
 			GDREGISTER_CLASS(OpenXRFbFaceTrackingExtension);
@@ -290,6 +292,10 @@ void initialize_plugin_module(ModuleInitializationLevel p_level) {
 
 			if (_get_bool_project_setting("xr/openxr/extensions/meta/dynamic_resolution")) {
 				_register_extension_with_openxr(OpenXRMetaRecommendedLayerResolutionExtension::get_singleton());
+			}
+
+			if (_get_bool_project_setting("xr/openxr/extensions/pico/spatial_anchor_sharing")) {
+				_register_extension_with_openxr(OpenXRPicoSpatialAnchorExtension::get_singleton());
 			}
 
 			if (_get_bool_project_setting("xr/openxr/extensions/meta/face_tracking")) {
@@ -451,6 +457,7 @@ void initialize_plugin_module(ModuleInitializationLevel p_level) {
 			_register_extension_as_singleton(OpenXRMetaHeadsetIDExtension::get_singleton());
 			_register_extension_as_singleton(OpenXRMetaColocationDiscoveryExtension::get_singleton());
 			_register_extension_as_singleton(OpenXRMetaSpatialEntityGroupSharingExtension::get_singleton());
+			_register_extension_as_singleton(OpenXRPicoSpatialAnchorExtension::get_singleton());
 			_register_extension_as_singleton(OpenXRFbBodyTrackingExtension::get_singleton());
 			_register_extension_as_singleton(OpenXRHtcFacialTrackingExtension::get_singleton());
 			_register_extension_as_singleton(OpenXRHtcPassthroughExtension::get_singleton());
@@ -654,6 +661,8 @@ void add_plugin_project_settings() {
 	_add_bool_project_setting(project_settings, "xr/openxr/extensions/meta/environment_depth", false);
 
 	_add_bool_project_setting(project_settings, "xr/openxr/extensions/magic_leap/marker_understanding", false);
+
+	_add_bool_project_setting(project_settings, "xr/openxr/extensions/pico/spatial_anchor_sharing", false);
 
 	_add_bool_project_setting(project_settings, "xr/openxr/extensions/androidxr/eye_tracking", false);
 	_add_bool_project_setting(project_settings, "xr/openxr/extensions/androidxr/face_tracking", false);
