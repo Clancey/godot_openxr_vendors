@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add support for `XR_META_spatial_entity_group_sharing`
+- Add PICO spatial anchors and anchor sharing (`XR_BD_spatial_sensing`, `XR_BD_spatial_anchor`, `XR_BD_spatial_anchor_sharing`)
 - Fix storage location reported by `openxr_fb_spatial_entity_saved`
 
 ## 5.1.0

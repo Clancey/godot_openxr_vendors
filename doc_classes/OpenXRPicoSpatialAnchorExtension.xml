@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="OpenXRPicoSpatialAnchorExtension" inherits="OpenXRExtensionWrapper" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Wraps the PICO [code]XR_BD_spatial_sensing[/code], [code]XR_BD_spatial_anchor[/code] and [code]XR_BD_spatial_anchor_sharing[/code] extensions.
+	</brief_description>
+	<description>
+		Creates, persists, shares and loads PICO spatial anchors. Shared anchors are uploaded to PICO's cloud and can be downloaded by UUID on another headset, so several devices can align to the same physical point.
+		Enable this extension in Project Settings under [code]xr/openxr/extensions/pico/spatial_anchor_sharing[/code]. The PICO export then adds the [code]com.picovr.permission.SPATIAL_DATA[/code] permission, which must be granted at runtime before the anchor data provider can start.
+		When the session is created, the extension creates an anchor data provider and starts it automatically. [signal provider_ready] reports the result. If it fails (for example because the permission wasn't granted yet), call [method start_provider] again.
+		The asynchronous methods return a positive request ID, or [code]0[/code] if the request was rejected immediately, in which case [method get_last_result_code] holds the reason: [code]XR_ERROR_FEATURE_UNSUPPORTED[/code] if the feature isn't supported, [code]XR_ERROR_CALL_ORDER_INVALID[/code] if the provider isn't running, [code]XR_ERROR_HANDLE_INVALID[/code] for an unknown anchor ID, [code]XR_ERROR_VALIDATION_FAILURE[/code] for a malformed UUID, or the runtime's error. Every accepted request is answered by exactly one [signal request_completed], unless the session ends first, in which case pending requests are dropped without a signal.
+		A typical host flow is [method create_anchor], [method persist_anchor], [method share_anchor], then sending the anchor UUID and its pose to the other players. A client calls [method load_shared_anchor] with that UUID and then [method locate_anchor] every frame.
+	</description>
+	<tutorials>
+		<link title="PICO OpenXR extensions">https://developer.picoxr.com/document/native/about-extensions/</link>
+		<link title="XR_BD_spatial_anchor_sharing specification">https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html#XR_BD_spatial_anchor_sharing</link>
+	</tutorials>
+	<methods>
+		<method name="create_anchor">
+			<return type="int" />
+			<param index="0" name="pose" type="Transform3D" />
+			<description>
+				Creates a spatial anchor at [param pose], given in raw OpenXR play space in meters (before [member XRServer.world_scale] and the [XROrigin3D] transform are applied). Returns a request ID, or [code]0[/code] if rejected.
+				On success, [signal request_completed] reports the new anchor ID and its UUID.
+			</description>
+		</method>
+		<method name="get_anchor_uuid" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="anchor_id" type="int" />
+			<description>
+				Returns the UUID of the anchor, or an empty string if [param anchor_id] is unknown.
+			</description>
+		</method>
+		<method name="get_last_result_code" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the raw [code]XrResult[/code] of the most recent synchronous call or provider start.
+			</description>
+		</method>
+		<method name="get_last_result_string">
+			<return type="String" />
+			<description>
+				Returns a readable name for [method get_last_result_code].
+			</description>
+		</method>
+		<method name="is_anchor_supported" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the runtime supports spatial sensing and spatial anchors. Only valid after the OpenXR session has been created.
+			</description>
+		</method>
+		<method name="is_ready" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the anchor data provider is running, so anchor requests can be made.
+			</description>
+		</method>
+		<method name="is_sharing_supported" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the runtime also supports sharing anchors through PICO's cloud.
+			</description>
+		</method>
+		<method name="load_anchor">
+			<return type="int" />
+			<param index="0" name="uuid" type="String" />
+			<description>
+				Loads an anchor that was persisted on this device, or previously downloaded with [method load_shared_anchor]. [param uuid] may be written with or without dashes. Returns a request ID, or [code]0[/code] if rejected.
+				On success, [signal request_completed] reports a new anchor ID. If no anchor has that UUID the result is [code]XR_ERROR_SPATIAL_ANCHOR_NOT_FOUND_BD[/code].
+			</description>
+		</method>
+		<method name="load_shared_anchor">
+			<return type="int" />
+			<param index="0" name="uuid" type="String" />
+			<description>
+				Downloads a shared anchor from PICO's cloud and loads it. Requires [method is_sharing_supported]. Returns a request ID, or [code]0[/code] if rejected.
+				[signal request_completed] is emitted once, after both the download and the load, with the new anchor ID on success.
+			</description>
+		</method>
+		<method name="locate_anchor">
+			<return type="Variant" />
+			<param index="0" name="anchor_id" type="int" />
+			<description>
+				Returns the anchor's [Transform3D] in raw OpenXR play space in meters (before [member XRServer.world_scale] and the [XROrigin3D] transform are applied), or [code]null[/code] if the anchor is unknown or isn't currently tracked.
+			</description>
+		</method>
+		<method name="persist_anchor">
+			<return type="int" />
+			<param index="0" name="anchor_id" type="int" />
+			<description>
+				Saves the anchor to local storage on this device. Returns a request ID, or [code]0[/code] if rejected. [signal request_completed] echoes [param anchor_id].
+			</description>
+		</method>
+		<method name="release_anchor">
+			<return type="bool" />
+			<param index="0" name="anchor_id" type="int" />
+			<description>
+				Destroys the local anchor handle. Persisted and shared copies are not affected. Returns [code]false[/code] if [param anchor_id] is unknown or a request on that anchor is still pending ([method get_last_result_code] is then [code]XR_ERROR_CALL_ORDER_INVALID[/code]).
+			</description>
+		</method>
+		<method name="share_anchor">
+			<return type="int" />
+			<param index="0" name="anchor_id" type="int" />
+			<description>
+				Uploads the anchor to PICO's cloud so other devices can download it with [method load_shared_anchor]. Requires [method is_sharing_supported]. Returns a request ID, or [code]0[/code] if rejected. [signal request_completed] echoes [param anchor_id].
+			</description>
+		</method>
+		<method name="start_provider">
+			<return type="bool" />
+			<description>
+				Starts the anchor data provider. Does nothing and returns [code]true[/code] if it is already running or a start is in progress. Returns [code]false[/code] if anchors aren't supported, there is no session, or the start was rejected; see [method get_last_result_code].
+			</description>
+		</method>
+		<method name="unpersist_anchor">
+			<return type="int" />
+			<param index="0" name="anchor_id" type="int" />
+			<description>
+				Removes the anchor from local storage on this device. Cloud-shared copies are not affected. Returns a request ID, or [code]0[/code] if rejected. [signal request_completed] echoes [param anchor_id].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="provider_ready">
+			<param index="0" name="result" type="int" />
+			<description>
+				Emitted once for every attempt to start the anchor data provider. [param result] is the raw [code]XrResult[/code]; negative values are failures, such as [code]XR_ERROR_PERMISSION_INSUFFICIENT[/code] when [code]com.picovr.permission.SPATIAL_DATA[/code] wasn't granted.
+			</description>
+		</signal>
+		<signal name="request_completed">
+			<param index="0" name="request_id" type="int" />
+			<param index="1" name="result" type="int" />
+			<param index="2" name="anchor_id" type="int" />
+			<param index="3" name="uuid" type="String" />
+			<description>
+				Emitted when an asynchronous request finishes. [param result] is the raw [code]XrResult[/code]; negative values are failures.
+				[param anchor_id] is the new anchor for [method create_anchor], [method load_anchor] and [method load_shared_anchor], and [code]0[/code] if they failed. For [method persist_anchor], [method unpersist_anchor] and [method share_anchor] it always echoes the anchor passed in.
+				[param uuid] is the anchor's UUID as a lowercase, dashed string, or empty if [method create_anchor] failed.
+			</description>
+		</signal>
+	</signals>
+</class>

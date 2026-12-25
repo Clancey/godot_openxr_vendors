@@ -8,7 +8,7 @@ env:
   GODOT_BASE_BRANCH: master
   SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
   # This is ovr_openxr_mobile_sdk v77.
-  META_OPENXR_HEADERS_URL: 'https://securecdn-ord5-3.oculus.com/binaries/download/?id=23875289988749597'
+  META_OPENXR_HEADERS_URL: 'https://securecdn.oculus.com/binaries/download/?id=23875289988749597'
 
 jobs:
   release-guard:
@@ -159,7 +159,8 @@ jobs:
       - name: Set up Python (for SCons)
         uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          # SCons 4.0.0 needs importlib's load_module, which recent Python 3 releases removed.
+          python-version: "3.12"
       - name: Android dependencies
         uses: nttld/setup-ndk@v1
         with:
@@ -176,7 +177,7 @@ jobs:
           echo "SCONS_EXTRA=meta_headers=${{ github.workspace }}/ovr_openxr_mobile_sdk/OpenXR/meta_openxr_preview/" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           echo "GRADLE_EXTRA=-Pmeta_headers=${{ github.workspace }}/ovr_openxr_mobile_sdk/OpenXR/meta_openxr_preview/" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
         shell: pwsh
-        if: ${{ matrix.preview-headers == 'true' }}
+        if: ${{ matrix.preview-headers }}
       - name: Install scons
         run: |
           python -m pip install scons==4.0.0
@@ -225,7 +226,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: 17
-          distribution: "adopt"
+          distribution: "temurin"
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v3
       - name: Copy Android binaries
