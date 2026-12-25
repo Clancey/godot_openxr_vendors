@@ -680,22 +680,10 @@ XrResult OpenXRPicoSpatialAnchorExtension::_resolve_snapshot(XrSenseDataSnapshot
 }
 
 XrResult OpenXRPicoSpatialAnchorExtension::_register_anchor(XrAnchorBD p_anchor, const XrUuidEXT &p_uuid, int64_t &r_anchor_id) {
-	XrAnchorSpaceCreateInfoBD create_info = {
-		XR_TYPE_ANCHOR_SPACE_CREATE_INFO_BD, // type
-		nullptr, // next
-		p_anchor, // anchor
-		{ { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } }, // poseInAnchorSpace
-	};
-	XrSpace space = XR_NULL_HANDLE;
-	XrResult result = xrCreateAnchorSpaceBD(session, &create_info, &space);
-	if (XR_FAILED(result)) {
-		xrDestroyAnchorBD(p_anchor);
-		return result;
-	}
-
+	// The XrSpace is created on the first locate_anchor() call, so create, persist and
+	// share never depend on xrCreateAnchorSpaceBD.
 	Anchor anchor;
 	anchor.anchor = p_anchor;
-	anchor.space = space;
 	anchor.uuid = p_uuid;
 	r_anchor_id = next_anchor_id++;
 	anchors[r_anchor_id] = anchor;
@@ -703,9 +691,24 @@ XrResult OpenXRPicoSpatialAnchorExtension::_register_anchor(XrAnchorBD p_anchor,
 }
 
 Variant OpenXRPicoSpatialAnchorExtension::locate_anchor(int64_t p_anchor_id) {
-	const Anchor *anchor = anchors.getptr(p_anchor_id);
-	if (anchor == nullptr || anchor->space == XR_NULL_HANDLE) {
+	Anchor *anchor = anchors.getptr(p_anchor_id);
+	if (anchor == nullptr || session == XR_NULL_HANDLE) {
 		return Variant();
+	}
+
+	if (anchor->space == XR_NULL_HANDLE) {
+		XrAnchorSpaceCreateInfoBD create_info = {
+			XR_TYPE_ANCHOR_SPACE_CREATE_INFO_BD, // type
+			nullptr, // next
+			anchor->anchor, // anchor
+			{ { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } }, // poseInAnchorSpace
+		};
+		XrResult result = xrCreateAnchorSpaceBD(session, &create_info, &anchor->space);
+		if (XR_FAILED(result)) {
+			anchor->space = XR_NULL_HANDLE;
+			last_result = result;
+			return Variant();
+		}
 	}
 
 	XrSpaceLocation location = {
